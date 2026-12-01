@@ -45,7 +45,7 @@ export interface DeeplinkArgs {
   autoCompile?: boolean;
 }
 
-const REMIX_IDE_URL = () => (process.env.REMIX_IDE_URL ?? "https://remix.ethereum.org").replace(/\/+$/, "");
+const REMIX_IDE_URL = () => (process.env.REMIX_IDE_URL ?? "https://app.remix.live").replace(/\/+$/, "");
 const MAX_DEEPLINK_CHARS = 32_000; // browsers and chat clients truncate far beyond this
 
 /**
