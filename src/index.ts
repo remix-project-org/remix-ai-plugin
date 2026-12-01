@@ -413,8 +413,8 @@ const server = http.createServer(async (req, res) => {
         ...(TRANSACT_ENABLED ? { install: "GET  /install" } : {}),
         openapi:   "GET  /openapi.json",
         actions:   TRANSACT_ENABLED
-          ? "POST /actions/{compile,simulate,encode-call,read-contract,transact,check-transaction}"
-          : "POST /actions/{compile,simulate,encode-call,read-contract}",
+          ? "POST /actions/{compile,simulate,deeplink,encode-call,read-contract,transact,check-transaction}"
+          : "POST /actions/{compile,simulate,deeplink,encode-call,read-contract}",
         ...(TRANSACT_ENABLED
           ? {
               signPage:  "GET  /sign/:id",

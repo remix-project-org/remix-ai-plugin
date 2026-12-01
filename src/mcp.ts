@@ -11,7 +11,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z, type ZodRawShape } from "zod";
 import type { ZodRawShapeCompat } from "@modelcontextprotocol/sdk/server/zod-compat.js";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
-import { compile, transact, checkTransaction, encodeCall, readContract, simulate, type CompileArgs, type TransactArgs, type SimulateArgs } from "./actions.js";
+import { compile, transact, checkTransaction, encodeCall, readContract, simulate, remixDeeplink, type DeeplinkArgs, type CompileArgs, type TransactArgs, type SimulateArgs } from "./actions.js";
 import type { EncodeArgs, ReadArgs } from "./tools/abi.js";
 import { trackEvent, type TrackEvent } from "./analytics.js";
 import { TRANSACT_ENABLED } from "./features.js";
@@ -485,6 +485,31 @@ export function createMcpServer(): McpServer {
       },
     },
     async (args) => guard(() => compile(args as CompileArgs))
+  );
+
+  server.registerTool(
+    "deeplink",
+    {
+      title: "Open in Remix IDE",
+      description: [
+        "Create a link that opens the Remix IDE with the given Solidity files already loaded (optionally with compiler version and optimizer settings).",
+        "Show the returned url to the user as a clickable link. Nothing is stored — the files are encoded in the link itself.",
+      ].join(" "),
+      inputSchema: shape({
+        sources: sourcesSchema,
+        version: z.string().optional().describe('Compiler version to select, e.g. "v0.8.28+commit.7893614a".'),
+        optimize: z.boolean().optional().describe("Enable the optimizer."),
+        runs: z.number().int().optional().describe("Optimizer runs."),
+        evmVersion: z.string().optional().describe('EVM version, e.g. "cancun".'),
+        autoCompile: z.boolean().optional().describe("Compile automatically when the IDE opens."),
+      }),
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+      _meta: {
+        "openai/toolInvocation/invoking": "Creating the Remix link…",
+        "openai/toolInvocation/invoked": "Created the Remix link.",
+      },
+    },
+    async (args) => guard(() => remixDeeplink(args as DeeplinkArgs))
   );
 
   server.registerTool(

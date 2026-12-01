@@ -4,7 +4,7 @@
 // ---------------------------------------------------------------------------
 
 import { trackEvent } from "./analytics.js";
-import { compile, transact, checkTransaction, encodeCall, readContract, simulate, type Sources } from "./actions.js";
+import { compile, transact, checkTransaction, encodeCall, readContract, simulate, remixDeeplink, type Sources } from "./actions.js";
 import { TRANSACT_ENABLED } from "./features.js";
 
 export interface RestResult {
@@ -66,6 +66,18 @@ const sharedHandlers: Record<string, Handler> = {
       value: body.value,
       chainId: body.chainId,
       abi: body.abi,
+    });
+  },
+
+  "/actions/deeplink": (body) => {
+    if (body?.runs !== undefined && !Number.isInteger(body.runs)) throw new Error("runs must be an integer");
+    return remixDeeplink({
+      sources: normalizeSources(body?.sources),
+      version: body?.version,
+      optimize: body?.optimize,
+      runs: body?.runs,
+      evmVersion: body?.evmVersion,
+      autoCompile: body?.autoCompile,
     });
   },
 

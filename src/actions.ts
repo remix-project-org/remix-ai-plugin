@@ -34,6 +34,44 @@ export async function compile(args: CompileArgs) {
   });
 }
 
+// --- remix_deeplink --------------------------------------------------------
+
+export interface DeeplinkArgs {
+  sources: Sources;
+  version?: string;
+  optimize?: boolean;
+  runs?: number;
+  evmVersion?: string;
+  autoCompile?: boolean;
+}
+
+const REMIX_IDE_URL = () => (process.env.REMIX_IDE_URL ?? "https://remix.ethereum.org").replace(/\/+$/, "");
+const MAX_DEEPLINK_CHARS = 32_000; // browsers and chat clients truncate far beyond this
+
+/**
+ * Builds a link that opens the Remix IDE with the given files already loaded.
+ * Files travel in the URL fragment (`#code=`, base64, `||`-separated), so nothing
+ * is stored on this server. Remix names the files itself when it imports them.
+ */
+export function remixDeeplink(args: DeeplinkArgs) {
+  const files = Object.entries(args.sources);
+  const params = [`code=${files.map(([, f]) => Buffer.from(f.content, "utf8").toString("base64")).join("||")}`];
+  if (args.version) params.push(`version=${encodeURIComponent(args.version.replace(/^(soljson-)?/, "soljson-"))}`);
+  if (args.optimize !== undefined) params.push(`optimize=${args.optimize}`);
+  if (args.runs !== undefined) params.push(`runs=${args.runs}`);
+  if (args.evmVersion) params.push(`evmVersion=${encodeURIComponent(args.evmVersion)}`);
+  if (args.autoCompile) params.push("autoCompile=true");
+  const url = `${REMIX_IDE_URL()}/#${params.join("&")}`;
+  if (url.length > MAX_DEEPLINK_CHARS) {
+    throw new Error(`Sources are too large for a deeplink (${url.length} characters, limit ${MAX_DEEPLINK_CHARS}). Split them or open fewer files.`);
+  }
+  return {
+    url,
+    files: files.map(([name]) => name),
+    instructions: "Show the url to the user as a clickable link; opening it loads the files into the Remix IDE.",
+  };
+}
+
 // --- encode_call -----------------------------------------------------------
 
 // Remembers what recent encode_call results mean, so transact can show the

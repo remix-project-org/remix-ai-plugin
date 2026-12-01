@@ -103,6 +103,41 @@ export function openApiSpec(baseUrl: string, requiresAuth: boolean) {
         },
       },
 
+      "/actions/deeplink": {
+        post: {
+          operationId: "createDeeplink",
+          summary: "Open Solidity files in the Remix IDE",
+          description:
+            "Returns a link that opens the Remix IDE with the given files loaded. Show the url to the user as a clickable link. Nothing is stored on the server — the files are encoded in the link itself.",
+          ...security,
+          requestBody: {
+            required: true,
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    sources: sourcesSchema,
+                    version: { type: "string", description: 'Compiler version to select in Remix, e.g. "v0.8.28+commit.7893614a".' },
+                    optimize: { type: "boolean", description: "Enable the optimizer." },
+                    runs: { type: "integer", description: "Optimizer runs." },
+                    evmVersion: { type: "string", description: 'EVM version, e.g. "cancun".' },
+                    autoCompile: { type: "boolean", description: "Compile automatically when the IDE opens." },
+                  },
+                  required: ["sources"],
+                },
+              },
+            },
+          },
+          responses: {
+            "200": {
+              description: "Deeplink",
+              content: { "application/json": { schema: { type: "object", properties: { url: { type: "string" }, files: { type: "array", items: { type: "string" } }, instructions: { type: "string" } } } } },
+            },
+          },
+        },
+      },
+
       ...(TRANSACT_ENABLED
         ? {
           "/actions/transact": {
@@ -290,6 +325,7 @@ export function pluginManifest(baseUrl: string, requiresAuth: boolean) {
     description_for_model: [
       "Tools for working with Solidity smart contracts.",
       "Use compileSolidity to compile sources and obtain ABI and bytecode.",
+      "Use createDeeplink to give the user a link that opens their Solidity files in the Remix IDE.",
       "Use readContract to read state from a deployed contract (no transaction needed).",
       "Use encodeCall to build transaction data — a deployment (bytecode + constructor args) or a function call — never hand-encode hex.",
       ...(TRANSACT_ENABLED
