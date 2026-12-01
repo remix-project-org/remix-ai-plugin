@@ -18,11 +18,11 @@ import { TRANSACT_ENABLED } from "./features.js";
 import { SIGN_WIDGET_URI, SIGN_WIDGET_MIME, SIGN_WIDGET_TOOL_META, signWidgetHtml } from "./widget.js";
 
 const sourcesSchema = z
-  .record(z.object({ content: z.string() }))
+  .record(z.string(), z.object({ content: z.string() }))
   .describe("Map of filename → { content } for each Solidity file");
 
 const abiSchema = z
-  .union([z.string(), z.array(z.unknown()), z.record(z.unknown())])
+  .union([z.string(), z.array(z.unknown()), z.record(z.string(), z.unknown())])
   .describe('Contract ABI: the JSON ABI (array or string), the compiled contract output from compile_solidity, or human-readable signatures like "function transfer(address to, uint256 amount)".');
 
 const argsSchema = z
@@ -474,7 +474,7 @@ export function createMcpServer(): McpServer {
           .optional()
           .describe('Solidity compiler version, e.g. "v0.8.28+commit.7893614a". Defaults to 0.8.28.'),
         settings: z
-          .record(z.unknown())
+          .record(z.string(), z.unknown())
           .optional()
           .describe("solc compiler settings (optimizer, outputSelection, …)"),
       }),
